@@ -30,33 +30,43 @@ document.querySelectorAll('.num').forEach(el=>cio.observe(el));
   const note=document.getElementById('fnote');
   if(note){ note.className='fnote ok'; note.textContent='Message sent ✓ — it is already in Hamza’s inbox. He replies fast.'; }
 })();
-// Contact form: send straight to Hamza's inbox via FormSubmit AJAX (no mail app)
+// Contact + free-check forms: send straight to Hamza's inbox via FormSubmit AJAX (no mail app).
+// NOTE: never read fields as form.name / form.email — form.name is the form's own name
+// attribute (a string), which silently broke sending. Always go through FormData.
 (function(){
-  const form=document.getElementById('cform');
-  if(!form) return;
-  const note=document.getElementById('fnote');
-  const btn=document.getElementById('sendBtn');
-  form.addEventListener('submit', async e=>{
-    e.preventDefault();
-    if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
-    note.className='fnote'; note.textContent='Sending your message…';
-    const data={name:form.name.value.trim(), email:form.email.value.trim(), message:form.message.value.trim(), _subject:'New message from your portfolio website'};
-    try{
-      const r=await fetch('https://formsubmit.co/ajax/hamzarajpoot0312615@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
-      const j=await r.json().catch(()=>({}));
-      if(r.ok && (j.success===true || j.success==='true')){
-        note.className='fnote ok'; note.textContent='Message sent ✓ — it is already in Hamza’s inbox. He replies fast.';
-        form.reset();
-        if(btn){ btn.disabled=false; btn.textContent='Send message'; }
-      } else {
-        note.textContent='Opening the secure send page…';
+  const ENDPOINT='https://formsubmit.co/ajax/hamzarajpoot0312615@gmail.com';
+  ['cform','aform'].forEach(function(id){
+    const form=document.getElementById(id);
+    if(!form) return;
+    const note=document.getElementById('fnote');
+    const btn=form.querySelector('button[type="submit"]');
+    const btnText=btn?btn.textContent:'';
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
+      if(note){ note.className='fnote'; note.textContent='Sending your message…'; }
+      const data={};
+      new FormData(form).forEach((v,k)=>{ data[k]=(v||'').toString().trim(); });
+      if(!data._subject) data._subject='New message from your portfolio website';
+      data._template='table';
+      try{
+        const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
+        const j=await r.json().catch(()=>({}));
+        if(r.ok && (j.success===true || j.success==='true')){
+          if(note){ note.className='fnote ok'; note.textContent='Message sent ✓ — it is already in Hamza’s inbox. He replies fast.'; }
+          form.reset();
+        } else {
+          if(note) note.textContent='Opening the secure send page…';
+          form.submit();
+          return;
+        }
+      }catch(err){
+        if(note) note.textContent='Opening the secure send page…';
         form.submit();
+        return;
       }
-    }catch(err){
-      note.textContent='Opening the secure send page…';
-      form.submit();
-    }
-    if(btn){ btn.disabled=false; btn.textContent='Send message'; }
+      if(btn){ btn.disabled=false; btn.textContent=btnText; }
+    });
   });
 })();
 // v6 premium: floating particles removed.
