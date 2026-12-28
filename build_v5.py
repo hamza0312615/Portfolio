@@ -299,7 +299,7 @@ for i,slug in [(0,'visiondx-mega'),(1,None),(2,'paksign'),(3,'agritwin')]:
     feat.append(c)
 featured='\n    '.join(feat)
 
-home = head('Muhammad Hamza — Websites & AI Agents That Bring You Customers | DevTech Labs',
+home = head('AI Web Developer & Custom Software Development | DevTech Labs'  # SEO 28Dec2026: live HTML edited directly; generator stale (work/pricing counts) - sync before rerun,
   'I build fast business websites and AI agents that answer customers, take bookings and follow up for you. Real projects, real prices, fixed quote in writing.',
   '/', PERSON_SCHEMA)
 home += header('home')
@@ -464,7 +464,7 @@ open(BASE+'/index.html','w').write(home)
 print('home written', len(home))
 
 # ================= SERVICES OVERVIEW =================
-svc = head('Services — AI Agents, Business Websites, Web Apps & AI Video Ads | DevTech Labs',
+svc = head('Custom Software Development Services — AI Agents, Websites & Apps | DevTech Labs',
   'Four services, one goal: more customers. AI agents from $120, business websites from $80, web apps from $95, AI video ads from $45. Fixed quote in writing.',
   '/services')
 svc += page_hero('<a href="/">Home</a> / Services', 'Services that bring you <span class="grad">customers</span>',
